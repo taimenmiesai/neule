@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taimensukat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a knitting pattern you keep open beside the needles
+   IDEA a Nordic sock pattern leaflet: chart, stitch counts, steps
+   PICTURE the sock itself drawn with the real chart knitted into its leg, then the chart large
+   COLOUR lake navy and wool white (the yarns), salmon band as the accent
+   TYPE Archivo 800 + Source Sans 3
+   LAYOUT laptop: title and specs left, sock right; chart beside its reading tools; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1b26);--ink:light-dark(#14212c,#e8edf1);--mute:light-dark(#4b5b68,#a9b6c1);--mc:#163f5f;--cc:#f2ede2;--lohi:light-dark(#f4a68e,#5e2d24);--lohi2:#d9573b;--line:light-dark(#d9dfe4,#2a3b4a);--panel:light-dark(#f4f6f8,#152535)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}
+h3{font-size:21px;font-weight:800;margin-top:1.4em}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--lohi)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{font-size:19px;max-width:40ch}
+.specs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:20px 0 0;padding:0}
+.specs dt{font-weight:700}
+.specs dd{margin:0}
+.sock{width:100%;height:auto;display:block}
+nav.scroll{scrollbar-width:none;display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:2px solid var(--lohi2)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.chartgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.chart{display:grid;grid-template-columns:repeat(14,var(--c)) 34px;--c:clamp(19px,4.4vw,30px);gap:0;user-select:none}
+.chart .h{font-size:13px;color:var(--mute);text-align:center;line-height:24px}
+.chart .rn{font-size:14px;font-variant-numeric:tabular-nums;text-align:left;padding-left:8px;line-height:var(--c);color:var(--mute)}
+.cell{width:var(--c);height:var(--c);border-right:1px solid #8aa0b2;border-bottom:1px solid #8aa0b2}
+.row0 .cell,.cell.top{border-top:1px solid #8aa0b2}
+.cell.m{background:var(--mc)}
+.cell.k{background:var(--cc)}
+.cell.first{border-left:1px solid #8aa0b2}
+.rowhit{display:contents;cursor:pointer}
+.rowhit.on .cell{box-shadow:inset 0 0 0 2px var(--lohi2)}
+.rowhit.on .rn{color:var(--ink);font-weight:700}
+.sec{border-top:3px solid #3c5568}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.tool .big{font-family:Archivo,sans-serif;font-weight:800;font-size:28px}
+.runs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.runs span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-weight:700;white-space:nowrap;border:1px solid #8aa0b2}
+.runs .m{background:var(--mc);color:#fff}
+.runs .k{background:var(--cc);color:#14212c}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:focus-visible{outline:3px solid var(--lohi2);outline-offset:2px}
+.legend{list-style:none;padding:0;margin:14px 0 0}
+.legend li{display:flex;gap:10px;align-items:center;margin:6px 0}
+.sw{width:22px;height:22px;border:1px solid #8aa0b2;flex:none}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,4vw,64px)}
+.step{padding:6px 0 18px;border-top:1px solid var(--line)}
+.step h3{margin-top:14px}
+.count{display:inline-block;background:var(--mc);color:#fff;font-weight:700;padding:0 8px;border-radius:5px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px}
+.why div{border-top:3px solid var(--lohi2);padding-top:10px}
+.why h3{margin-top:0;font-size:19px}
+.note{font-size:15px;color:var(--mute)}
+footer{background:var(--mc);color:#e8edf1}
+footer a{color:#fff}
+@media(max-width:820px){.hero .wrap,.chartgrid,.steps{grid-template-columns:minmax(0,1fr)}.hero .pic{order:0}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){.rowhit .cell{transition:box-shadow .15s}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Taimensukat</h1>
+      <p class="lead">Kirjoneulotut villasukat, joiden varressa ui neljä täplikästä taimenta. Neulotaan varresta kärkeen, kahdella värillä.</p>
+      <dl class="specs">
+        <dt>Koko</dt><dd>38–40 (ohjeet myös 36–37 ja 41–43)</dd>
+        <dt>Lanka</dt><dd>7 veljestä -tyyppinen sukkalanka (75 % villaa, 25 % polyamidia, n. 200 m / 100 g)</dd>
+        <dt>Värit</dt><dd>Pohja tummansininen 100 g, kuvio luonnonvalkoinen n. 20 g</dd>
+        <dt>Puikot</dt><dd>Sukkapuikot 3 mm ja 3,5 mm</dd>
+        <dt>Silmukat</dt><dd>56 s koko sukassa</dd>
+        <dt>Tiheys</dt><dd>n. 25 s = 10 cm (sileä 3 mm:llä, kirjoneule 3,5 mm:llä)</dd>
+      </dl>
+    </div>
+    <div class="pic">
+      <svg class="sock" id="sock" viewBox="0 0 545 500" role="img" aria-label="Piirros sukasta, jonka varressa on kalakuvio"></svg>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Osiot">
+  <a href="#kaavio">Kaavio</a><a href="#ohje">Ohje</a><a href="#koot">Koot</a><a href="#miksi">Miksi näin</a><a href="#lyhenteet">Lyhenteet</a>
+</nav>
+
+<section class="band" id="kaavio">
+  <div class="wrap">
+    <h2>Kaavio: luetaan ylhäältä alas, oikealta vasemmalle</h2>
+    <p>Yksi ruutu on yksi silmukka. Kuviokerta on 14 silmukkaa leveä, joten se toistuu kierroksella 4 kertaa: jokaisella sukkapuikolla ui yksi kala. Napauta kierrosta, niin näet sen silmukat valmiiksi laskettuina.</p>
+    <div class="chartgrid">
+      <div>
+        <div class="chart" id="chart" aria-label="Kirjoneulekaavio, 14 silmukkaa ja 19 kierrosta"></div>
+        <ul class="legend">
+          <li><span class="sw" style="background:var(--mc)"></span>Pohjaväri, tummansininen (S)</li>
+          <li><span class="sw" style="background:var(--cc)"></span>Kuvioväri, luonnonvalkoinen (V)</li>
+        </ul>
+      </div>
+      <div class="tool" aria-live="polite">
+        <div class="big" id="rlabel">Kierros 1</div>
+        <p class="note" id="rnote">Lue oikealta vasemmalle, toista 4 kertaa.</p>
+        <div class="runs" id="runs"></div>
+        <div class="btns">
+          <button id="prev" type="button">Edellinen</button>
+          <button id="next" type="button">Seuraava kierros</button>
+          <button id="reset" type="button">Alkuun</button>
+        </div>
+        <p class="note" style="margin-top:14px">Selain muistaa, missä kierroksessa olet.</p>
+        <h3>Näin neulot kaaviota</h3>
+        <p>Neulo kaikki kaavion kierrokset oikein. Pidä molemmat langat koko ajan mukana ja vaihda vain sitä, kummalla neulot. Pidä toinen väri aina samassa kädessä tai samalla puolella, niin langat eivät kierry ja kuvio pysyy tasaisena.</p>
+        <p>Venytä oikean puikon silmukat leveiksi ennen kuin vaihdat väriä, jotta nurjan puolen lankajuoksut jäävät väljiksi. Pisin juoksu tässä kaaviossa on 5 silmukkaa, joten lankoja ei tarvitse kiertää kiinni.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="ohje">
+  <div class="wrap">
+    <h2>Ohje vaiheittain, koko 38–40</h2>
+    <p>Jaa silmukat neljälle puikolle, <span class="count">14 s</span> jokaiselle. Kierros alkaa takakeskeltä puikon 1 alusta. Puikot 1 ja 4 ovat sukan takana (myöhemmin jalkapohja), puikot 2 ja 3 edessä (jalkapöytä).</p>
+    <div class="steps">
+      <div class="step">
+        <h3>1. Resori</h3>
+        <p>Luo pohjavärillä 3 mm puikoille <span class="count">56 s</span> ja yhdistä renkaaksi kiertämättä. Neulo joustinta 2 o, 2 n, kunnes resoria on 5 cm (noin 16 kierrosta). Neulo sen jälkeen 2 kierrosta oikein.</p>
+      </div>
+      <div class="step">
+        <h3>2. Kuvio</h3>
+        <p>Vaihda 3,5 mm puikkoihin ja ota mukaan kuvioväri. Neulo kaavion kierrokset 1–19. Katkaise kuvioväri, jätä 15 cm häntä.</p>
+      </div>
+      <div class="step">
+        <h3>3. Varren loppu</h3>
+        <p>Vaihda takaisin 3 mm puikkoihin ja neulo pohjavärillä sileää, kunnes vartta on luomisreunasta noin 16 cm.</p>
+      </div>
+      <div class="step">
+        <h3>4. Kantalappu</h3>
+        <p>Neulo puikon 1 silmukat ja siirrä puikon 4 silmukat samalle puikolle: kantalapussa on <span class="count">28 s</span>. Puikkojen 2 ja 3 silmukat odottavat.</p>
+        <p>1. krs (oikea puoli): *nosta 1 s neulomatta, 1 o*, toista kerroksen loppuun.<br>2. krs (nurja puoli): nosta 1 s neulomatta, neulo loput nurin.</p>
+        <p>Toista näitä kerroksia, kunnes kantalapussa on 28 kerrosta (reunoissa 14 nostettua silmukkaa). Lopeta nurjan puolen kerrokseen.</p>
+      </div>
+      <div class="step">
+        <h3>5. Kantapään kavennus</h3>
+        <p>Jaa kantalapun silmukat kolmeen osaan: <span class="count">9 + 10 + 9</span>.</p>
+        <p>1. krs: neulo 18 o, ylivetokavennus, käännä.<br>2. krs: nosta 1 s neulomatta, 8 n, 2 n yhteen, käännä.<br>3. krs: nosta 1 s neulomatta, 8 o, ylivetokavennus, käännä.</p>
+        <p>Toista kerroksia 2 ja 3, kunnes sivuosien silmukat on käytetty. Jäljellä on <span class="count">10 s</span>.</p>
+      </div>
+      <div class="step">
+        <h3>6. Kiila</h3>
+        <p>Neulo kantapään 5 ensimmäistä silmukkaa: tästä alkaa uusi kierros. Puikko 1: neulo loput 5 s ja poimi kantalapun reunasta 14 s. Puikot 2 ja 3: neulo. Puikko 4: poimi toisesta reunasta 14 s ja neulo kantapään 5 s. Silmukoita on nyt <span class="count">66 s</span> (19 + 14 + 14 + 19).</p>
+        <p>Kavenna joka toisella kierroksella: puikon 1 lopussa 2 o yhteen, 1 o; puikon 4 alussa 1 o, ylivetokavennus. Kun puikoilla on taas <span class="count">56 s</span> (5 kavennuskierrosta), jatka ilman kavennuksia.</p>
+      </div>
+      <div class="step">
+        <h3>7. Terä</h3>
+        <p>Neulo sileää, kunnes terää on kantapään takareunasta mitattuna jalan pituus miinus 5 cm. Kokoon 38–40 se on noin <span class="count">19,5 cm</span>. Katso oma mittasi kokotaulukosta.</p>
+      </div>
+      <div class="step">
+        <h3>8. Nauhakärki</h3>
+        <p>Kavennuskierros: puikon 1 lopussa 2 o yhteen, 1 o. Puikon 2 alussa 1 o, ylivetokavennus. Puikon 3 lopussa 2 o yhteen, 1 o. Puikon 4 alussa 1 o, ylivetokavennus. Kierros kapenee 4 silmukalla.</p>
+        <p>Kavenna joka toisella kierroksella 5 kertaa (jäljellä 36 s) ja sitten joka kierroksella, kunnes jäljellä on <span class="count">8 s</span>. Kärki on noin 5 cm pitkä. Katkaise lanka, vedä se silmukoiden läpi ja kiristä.</p>
+      </div>
+      <div class="step">
+        <h3>9. Viimeistely</h3>
+        <p>Päättele langanpäät nurjalla puolella saman värin silmukoihin. Kastele sukat, purista vesi pyyhkeeseen ja kuivata tasaisella alustalla. Kostutus tasoittaa kirjoneuleen silmukat huomattavasti.</p>
+        <p>Neulo toinen sukka samoin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="koot">
+  <div class="wrap">
+    <h2>Muut koot säädetään puikoilla</h2>
+    <p>Silmukkamäärä pysyy kaikissa koissa 56:ssa, koska kalakuvio vaatii 14:llä jaollisen määrän. Koko muuttuu puikkokoolla ja terän pituudella. Mittaa mieluiten oma jalka: lattialla seisten kantapäästä pisimmän varpaan kärkeen.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Kenkäkoko</th><th>Kuviopuikot</th><th>Muut puikot</th><th>Ympärys n.</th><th>Jalan pituus n.</th><th>Terä ennen kärkeä</th></tr></thead>
+        <tbody id="sizes"></tbody>
+      </table>
+    </div>
+    <p class="note">Mitat ovat arvioita, jotka perustuvat tavalliseen 7 veljestä -tiheyteen. Neulo ennen aloittamista 15 cm leveä kirjoneulekoetilkku rinkinä ja laske silmukat 10 cm matkalta: jos niitä on enemmän kuin 25, ota isommat puikot, jos vähemmän, pienemmät.</p>
+  </div>
+</section>
+
+<section class="band sec" id="miksi">
+  <div class="wrap">
+    <h2>Miksi ohje on tehty näin</h2>
+    <div class="why">
+      <div><h3>56 silmukkaa, koska kala on 14 levyinen</h3><p>Kirjoneuleen silmukkamäärän pitää olla kuviokerran monikerta, muuten kuvio katkeaa kierroksen vaihtumiskohdassa. 4 × 14 = 56 osuu juuri aikuisen sukan ympärykseen ja jakautuu tasan neljälle puikolle.</p></div>
+      <div><h3>Kirjoneule puolta numeroa isommilla puikoilla</h3><p>Nurjan puolen lankajuoksut vetävät neuletta kokoon ja vievät siltä joustoa. Isommilla puikoilla varsi on yhtä leveä kuin sileä osa, ja sukka menee jalkaan kantapään yli.</p></div>
+      <div><h3>Taimenen täplät pitävät juoksut lyhyinä</h3><p>Täplät eivät ole pelkkää koristetta. Ne katkaisevat pitkät yksiväriset kohdat niin, ettei kumpikaan lanka kulje nurjalla yli 5 silmukan matkaa. Pitkät juoksut tarttuisivat varpaisiin ja kiristäisivät kuvion.</p></div>
+      <div><h3>Kaavio ylhäältä alas</h3><p>Sukka neulotaan varresta kärkeen, joten ensimmäinen kuviokierros on lähimpänä resoria. Kun kaavio luetaan ylhäältä alas, kala ui valmiissa sukassa selkäevä ylöspäin.</p></div>
+      <div><h3>Kuvio varressa, terä sileä</h3><p>Kengän sisällä kirjoneule hankautuu ja tuntuu paksulta. Varressa kuvio näkyy, eikä terän pituutta tarvitse sovittaa kuviokertaan.</p></div>
+      <div><h3>Kehys aalloista</h3><p>Yksiväriset kierrokset ja aaltoreunat kuvion ylä- ja alapuolella rauhoittavat kokonaisuuden. Ne ovat myös helppo paikka harjoitella kahden langan otetta ennen kaloja.</p></div>
+    </div>
+    <h3>Seuraava harjoitus</h3>
+    <p>Pidemmän varren saat lisäämällä toisen kalarivin. Siirrä se 7 silmukkaa sivuun, niin kalat uivat parvessa lomittain. Voit myös vaihtaa kuviovärin lohenpunaiseen: sääntönä on, että yhdellä kierroksella on aina vain kaksi väriä.</p>
+  </div>
+</section>
+
+<section class="band sec" id="lyhenteet">
+  <div class="wrap">
+    <h2>Lyhenteet</h2>
+    <div class="scroll">
+      <table>
+        <tbody>
+          <tr><th>s</th><td>silmukka</td></tr>
+          <tr><th>o / n</th><td>oikein / nurin</td></tr>
+          <tr><th>krs</th><td>kerros tai kierros</td></tr>
+          <tr><th>2 o yhteen</th><td>neulo kaksi silmukkaa yhdessä oikein (kavennus kallistuu oikealle)</td></tr>
+          <tr><th>ylivetokavennus</th><td>nosta 1 s neulomatta, neulo 1 o, vedä nostettu silmukka neulotun yli (kallistuu vasemmalle)</td></tr>
+          <tr><th>2 n yhteen</th><td>neulo kaksi silmukkaa yhdessä nurin</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap"><p>Taimensukat, oma harjoitusmalli. Lanka-arvio ja mitat ovat suuntaa-antavia: tarkista tiheys koetilkulla.</p></div>
+</footer>
+
+<script>
+{
+const FISH=[
+"..X...XX....X.",
+"X....XXXXX....",
+"X..XXX.XXXXX..",
+"XX.XXXXX.X.XX.",
+".XXX.XXXX.XXXX",
+"XX.XXXX.XXXXX.",
+"X..XXX.XX.XX..",
+"....XXXXX...X.",
+"..XXX....XX..."];
+const W1="XXXXXXXXXXXXXX",W2=".XXXX...XXXX..",W3="..XX.....XX...",P="..............";
+const ROWS=[W1,W2,W3,P,P,...FISH,P,P,W3,W2,W1];
+const SIZES=[
+ ["36–37","3 mm","2,5 mm","21 cm","23 cm","18 cm"],
+ ["38–40","3,5 mm","3 mm","22,5 cm","24,5 cm","19,5 cm"],
+ ["41–43","4 mm","3,5 mm","25 cm","26,5 cm","21,5 cm"]];
+document.getElementById('sizes').innerHTML=SIZES.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i>2?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>').join('');
+
+const chart=document.getElementById('chart');
+let head='';for(let c=14;c>=1;c--)head+='<div class="h">'+(c%2===0||c===1?c:'')+'</div>';head+='<div></div>';
+chart.innerHTML=head+ROWS.map((r,i)=>'<div class="rowhit" data-r="'+i+'">'+[...r].map((ch,j)=>'<div class="cell '+(ch==='X'?'k':'m')+(j===0?' first':'')+(i===0?' top':'')+'"></div>').join('')+'<div class="rn">'+(i+1)+'</div></div>').join('');
+
+let cur=0;
+try{const v=parseInt(localStorage.getItem('taimen-row'),10);if(v>=0&&v<ROWS.length)cur=v}catch(e){}
+const desc=i=>i<3||i>15?'aaltoreuna':i<5||i>13?'yksivärinen':'kala, rivi '+(i-4)+'/9';
+function show(){
+  document.querySelectorAll('.rowhit').forEach(el=>el.classList.toggle('on',+el.dataset.r===cur));
+  const r=[...ROWS[cur]].reverse();const runs=[];
+  for(const ch of r){const k=ch==='X'?'k':'m';if(runs.length&&runs[runs.length-1][0]===k)runs[runs.length-1][1]++;else runs.push([k,1])}
+  document.getElementById('rlabel').textContent='Kierros '+(cur+1)+' / '+ROWS.length;
+  document.getElementById('rnote').textContent=(runs.length===1?'Koko kierros yhdellä värillä ('+desc(cur)+').':'Oikealta vasemmalle, toista 4 kertaa ('+desc(cur)+').');
+  document.getElementById('runs').innerHTML=runs.map(([k,n])=>'<span class="'+k+'">'+n+' '+(k==='k'?'V':'S')+'</span>').join('');
+  try{localStorage.setItem('taimen-row',cur)}catch(e){}
+}
+chart.addEventListener('click',e=>{const h=e.target.closest('.rowhit');if(h){cur=+h.dataset.r;show()}});
+document.getElementById('prev').onclick=()=>{cur=Math.max(0,cur-1);show()};
+document.getElementById('next').onclick=()=>{cur=Math.min(ROWS.length-1,cur+1);show()};
+document.getElementById('reset').onclick=()=>{cur=0;show()};
+show();
+
+/* sock picture: leg knitted with the real chart */
+const svg=document.getElementById('sock');
+const L=60,R=330,TOP=16,st=(R-L)/28,sh=st*.8,LEGEND=330;
+const sockPath='M'+L+','+TOP+' H'+R+' V'+LEGEND+' C'+(R+2)+','+(LEGEND+36)+' '+(R+34)+','+(LEGEND+52)+' '+(R+80)+','+(LEGEND+52)+' H470 C510,'+(LEGEND+52)+' 532,'+(LEGEND+80)+' 530,'+(LEGEND+106)+' C528,'+(LEGEND+134)+' 502,'+(LEGEND+148)+' 466,'+(LEGEND+148)+' H140 C88,'+(LEGEND+148)+' '+(L-4)+','+(LEGEND+118)+' '+(L-2)+','+(LEGEND+66)+' Z';
+let s='<defs><clipPath id="cp"><path d="'+sockPath+'"/></clipPath>'+
+ '<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>'+
+ '<symbol id="v" viewBox="0 0 10 8" preserveAspectRatio="none"><path d="M.4,.2 L5,3.2 L9.6,.2 L9.6,4.4 L5,7.8 L.4,4.4Z"/></symbol></defs>';
+s+='<ellipse cx="300" cy="'+(LEGEND+156)+'" rx="236" ry="12" fill="#000" opacity=".16"/>';
+s+='<g clip-path="url(#cp)"><rect x="0" y="0" width="540" height="560" fill="#123754"/>';
+const RIB=9,PL=2,y0=TOP+2;
+const all=[];for(let i=0;i<RIB;i++)all.push('rib');for(let i=0;i<PL;i++)all.push(P);all.push(...ROWS);
+while(TOP+all.length*sh<LEGEND+40)all.push(P);
+all.forEach((r,i)=>{for(let c=0;c<28;c++){let col;
+  if(r==='rib')col=(c%4<2)?'#1d4c70':'#0c2b44';else col=r[13-(c%14)]==='X'?'#f2ede2':'#1d4c70';
+  s+='<use href="#v" x="'+(R-st*(c+1)+.4).toFixed(1)+'" y="'+(y0+i*sh).toFixed(1)+'" width="'+(st-.8).toFixed(2)+'" height="'+sh.toFixed(2)+'" fill="'+col+'"/>';}});
+s+='<path d="M'+(L-4)+','+(LEGEND-10)+' C'+(L-4)+','+(LEGEND+80)+' 96,'+(LEGEND+148)+' 160,'+(LEGEND+148)+' H230 C214,'+(LEGEND+90)+' 180,'+(LEGEND+10)+' '+L+','+(LEGEND-20)+'Z" fill="#0c2b44" opacity=".6"/>';
+s+='<path d="M466,'+(LEGEND+52)+' C510,'+(LEGEND+52)+' 532,'+(LEGEND+80)+' 530,'+(LEGEND+106)+' C528,'+(LEGEND+134)+' 502,'+(LEGEND+148)+' 466,'+(LEGEND+148)+' C480,'+(LEGEND+120)+' 480,'+(LEGEND+80)+' 466,'+(LEGEND+52)+'Z" fill="#0c2b44" opacity=".6"/>';
+s+='<rect x="'+(R-70)+'" y="0" width="90" height="'+(LEGEND+4)+'" fill="url(#sh)"/></g>';
+s+='<path d="'+sockPath+'" fill="none" stroke="#0b2236" stroke-width="2"/>';
+svg.innerHTML=s;
+}
+</script>
+</body>
+</html>
